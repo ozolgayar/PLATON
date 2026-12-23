@@ -47,6 +47,8 @@ export const router = createBrowserRouter(
     element: <AppShell />,
     children: [
       { index: true, element: <WorkspacePage /> },
+      // Trailing-slash project root (/PLATON/) can yield an empty stripped path.
+      { path: '', element: <WorkspacePage /> },
       { path: 'sources', element: <SourcesPage /> },
       { path: 'sources/new', element: <SourceNewPage /> },
       { path: 'sources/:sourceId', element: <SourceDetailPage /> },
