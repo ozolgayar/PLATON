@@ -55,6 +55,8 @@ git status
 |------|------------------|
 | `VITE_SUPABASE_URL` | `https://xxxx.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | `eyJ...` (anon / publishable) |
+
+Имена **строго** `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY` — не `PLATON`, не `NEWV`, не без префикса `VITE_`.
 | `VITE_DATA_MODE` | `supabase` (в workflow уже задано; variable не обязательна) |
 | `VITE_APP_BASE_PATH` | **не нужна в Variables** — workflow задаёт `/PLATON/` из имени репозитория |
 | `VITE_TRANSLATION_ENDPOINT` | опционально |
