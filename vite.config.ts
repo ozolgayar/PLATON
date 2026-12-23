@@ -35,8 +35,11 @@ function copyIndexTo404(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, rootDir, '')
-  const base = normalizeBasePath(env.VITE_APP_BASE_PATH)
+  const fileEnv = loadEnv(mode, rootDir, '')
+  // CI (GitHub Actions) sets VITE_* on process.env; loadEnv only reads .env files.
+  const base = normalizeBasePath(
+    process.env.VITE_APP_BASE_PATH ?? fileEnv.VITE_APP_BASE_PATH,
+  )
 
   return {
     base,

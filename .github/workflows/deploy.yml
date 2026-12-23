@@ -13,12 +13,11 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,7 +25,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '22'
           cache: npm
 
       - name: Install dependencies
@@ -37,8 +36,18 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_DATA_MODE: ${{ vars.VITE_DATA_MODE }}
-          VITE_APP_BASE_PATH: ${{ vars.VITE_APP_BASE_PATH }}
+          VITE_DATA_MODE: supabase
+          VITE_APP_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_TRANSLATION_ENDPOINT: ${{ vars.VITE_TRANSLATION_ENDPOINT }}
+          VITE_TRANSLATION_API_KEY: ${{ vars.VITE_TRANSLATION_API_KEY }}
+
+      - name: Verify Pages base path in build output
+        run: |
+          grep -Fq "/${{ github.event.repository.name }}/assets/" dist/index.html
+          test -f dist/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
@@ -46,12 +55,11 @@ jobs:
           path: dist
 
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
