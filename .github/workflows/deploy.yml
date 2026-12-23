@@ -18,8 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment: github-pages
     env:
-      # Repository Variables or Secrets (not only "github-pages" environment — build runs outside it).
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
       VITE_DATA_MODE: supabase
@@ -39,9 +39,11 @@ jobs:
       - name: Verify Supabase env for build
         run: |
           if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
-            echo "::error::Задайте VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY на уровне репозитория:"
-            echo "Settings → Secrets and variables → Actions → Variables (или Secrets)."
-            echo "Не только environment github-pages — job build их не видит."
+            echo "::error::Нужны VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY (anon key, не service_role)."
+            echo "Добавьте в Settings → Secrets and variables → Actions:"
+            echo "  • Repository variables/secrets, или"
+            echo "  • Environment github-pages → variables/secrets"
+            echo "Затем Actions → Deploy to GitHub Pages → Re-run."
             exit 1
           fi
           echo "Supabase URL prefix: ${VITE_SUPABASE_URL:0:30}..."

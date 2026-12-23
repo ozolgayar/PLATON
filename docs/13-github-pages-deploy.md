@@ -44,9 +44,12 @@ git status
 
 ## 2. GitHub Variables / Secrets
 
-**Settings → Secrets and variables → Actions → Repository variables** (вкладка **Variables**, не только environment `github-pages` — job **build** не в том environment).
+Добавьте в **одном** из мест (имена **точно** как ниже):
 
-Также можно **Repository secrets** с теми же именами — workflow подставляет `vars` или `secrets`.
+1. **Repository** → Settings → Secrets and variables → Actions → **Repository variables** (или Secrets), или  
+2. **Environments → github-pages** → Environment variables (или Secrets).
+
+Оба job (`build` и `deploy`) используют environment `github-pages`, поэтому переменные в environment тоже подхватываются.
 
 | Name | Example / value |
 |------|------------------|
