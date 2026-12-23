@@ -1,0 +1,23 @@
+---
+description: Project rules for the personal knowledge workspace app
+alwaysApply: true
+---
+
+# Project rules
+
+- Before coding, inspect the existing project structure and stack.
+- Do not replace the existing framework without a clear written reason.
+- Work in stages. Do not implement the whole app in one large change.
+- First create and validate a responsive visual prototype with mock data.
+- Connect Supabase only after the UI direction is approved.
+- Do not store or expose Supabase `service_role` keys in client code.
+- Use environment variables and keep `.env.example` updated.
+- Keep UI minimal, calm, readable, and not admin-panel-like.
+- Mobile is a first-class target, not a scaled-down desktop layout.
+- Avoid unrelated features: tasks, calendar, habits, reminders, social features.
+- Use a layered architecture: UI, domain/application logic, data access, infrastructure.
+- Keep components reusable and design tokens centralized.
+- If a function is not implemented, do not show it as working.
+- Supabase RLS must isolate all user data.
+- Internal note links must target stable entry IDs, not mutable titles.
+- Backlinks are derived from `entry_links`; do not create a backlinks table.

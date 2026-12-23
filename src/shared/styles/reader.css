@@ -1,0 +1,213 @@
+.reader-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+.reader-shell__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--header-height);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.reader-shell__title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.reader-shell__main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-4);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.reader-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.reader-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.reader-toolbar__meta {
+  flex: 1 1 160px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.reader-page-wrap {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.reader-pdf-page {
+  position: relative;
+  display: inline-block;
+  box-shadow: var(--shadow-soft);
+  border: 1px solid var(--color-border);
+  background: #fff;
+  max-width: 100%;
+}
+
+.reader-pdf-canvas {
+  display: block;
+  vertical-align: top;
+}
+
+.reader-pdf-text-layer.textLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  line-height: 1;
+  user-select: text;
+  pointer-events: auto;
+  -webkit-user-select: text;
+}
+
+.reader-pdf-text-layer.textLayer span,
+.reader-pdf-text-layer.textLayer br {
+  position: absolute;
+  transform-origin: 0 0;
+  white-space: pre;
+  color: transparent;
+  pointer-events: all;
+  cursor: text;
+}
+
+.reader-pdf-text-layer.textLayer ::selection {
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+.reader-epub-view {
+  min-height: 60dvh;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.reader-epub-view iframe {
+  border: 0;
+  width: 100% !important;
+}
+
+.reader-hint,
+.reader-status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.reader-status--error {
+  color: var(--color-danger);
+}
+
+.reader-selection-bar {
+  position: fixed;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0));
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.reader-selection-bar__preview {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: 0;
+  padding: 0;
+  background: rgba(30, 29, 25, 0.35);
+  cursor: pointer;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  max-height: 90dvh;
+  overflow: auto;
+  padding: var(--space-4) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom, 0));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.reader-ocr {
+  margin-top: var(--space-2);
+}
+
+.reader-ocr-progress__bar {
+  height: 6px;
+  margin-top: var(--space-2);
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.reader-ocr-progress__fill {
+  height: 100%;
+  background: color-mix(in srgb, var(--color-accent) 70%, var(--color-surface-muted));
+  transition: width 0.2s ease;
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(480px, 92vw);
+    max-height: 85dvh;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+  }
+
+  .reader-selection-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+}

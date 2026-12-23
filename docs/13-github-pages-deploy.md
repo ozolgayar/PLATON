@@ -1,0 +1,144 @@
+# 13. GitHub Pages deploy
+
+Публикация фронтенда PLATON (Vite + React) на **GitHub Pages** через **GitHub Actions**.  
+Репозиторий: [ozolgayar/PLATON](https://github.com/ozolgayar/PLATON)
+
+## Что учитывает сборка
+
+| Параметр | Локально | GitHub Pages |
+|----------|----------|----------------|
+| `VITE_APP_BASE_PATH` | пусто → `base: '/'` | `/${{ repository.name }}/` → `/PLATON/` |
+| Router | `HashRouter` (`/#/sources`, …) | тот же — refresh не даёт 404 |
+| Supabase | `.env.local` | Variables в GitHub Actions |
+| `VITE_DATA_MODE` | `mock` или `supabase` | `supabase` в workflow |
+
+Секреты **не** коммитить: только `.env.example` с пустыми полями.
+
+## 1. Создать репозиторий и первый push
+
+Если папка ещё не git-репозиторий:
+
+```bash
+git init
+git add .
+git commit -m "Initial PLATON app"
+git branch -M main
+git remote add origin https://github.com/ozolgayar/PLATON.git
+git push -u origin main
+```
+
+Если remote уже настроен:
+
+```bash
+git add .
+git commit -m "Prepare GitHub Pages deployment"
+git push
+```
+
+Перед `git add` убедитесь, что **нет** `.env.local` в индексе:
+
+```bash
+git check-ignore -v .env.local
+git status
+```
+
+## 2. GitHub Variables / Secrets
+
+**Settings → Secrets and variables → Actions → Variables** (рекомендуется для `VITE_*` — они всё равно попадут в собранный JS):
+
+| Name | Example / value |
+|------|------------------|
+| `VITE_SUPABASE_URL` | `https://xxxx.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | `eyJ...` (anon / publishable) |
+| `VITE_DATA_MODE` | `supabase` (в workflow уже задано; variable не обязательна) |
+| `VITE_APP_BASE_PATH` | **не нужна в Variables** — workflow задаёт `/PLATON/` из имени репозитория |
+| `VITE_TRANSLATION_ENDPOINT` | опционально |
+| `VITE_TRANSLATION_API_KEY` | опционально, не production-секреты |
+
+**Не добавлять:** `service_role`, приватные платные API keys.
+
+Можно дублировать чувствительные значения в **Secrets** и подставить в workflow — для anon key это не даёт реальной защиты в static SPA.
+
+## 3. Включить GitHub Pages
+
+1. Repo → **Settings → Pages**
+2. **Build and deployment → Source:** **GitHub Actions**
+3. После push в `main` откройте **Actions** → workflow **Deploy to GitHub Pages**
+
+Ожидаемый URL:
+
+`https://ozolgayar.github.io/PLATON/`
+
+Маршруты приложения: `https://ozolgayar.github.io/PLATON/#/sources`, `…/#/graph`, и т.д.
+
+## 4. Supabase Auth → URL Configuration
+
+**Authentication → URL Configuration**
+
+**Site URL:**
+
+`https://ozolgayar.github.io/PLATON/`
+
+**Redirect URLs** (добавить все нужные):
+
+```
+https://ozolgayar.github.io/PLATON/**
+http://localhost:5173/**
+http://127.0.0.1:5173/**
+```
+
+Для локальной проверки «как на Pages»:
+
+```bash
+VITE_APP_BASE_PATH=/PLATON/ VITE_DATA_MODE=supabase npm run build
+npm run preview
+```
+
+Откройте `http://127.0.0.1:4173/PLATON/#/`
+
+## 5. Проверка после деплоя
+
+- [ ] Главная открывается без белого экрана (DevTools → Network: JS/CSS с префиксом `/PLATON/assets/…`)
+- [ ] `/#/auth` — вход / регистрация
+- [ ] После входа — источники, Reader, Graph, OCR, перевод (popup)
+- [ ] F5 на `/#/graph` — без 404 (hash routing)
+- [ ] Два аккаунта — RLS изолирует данные
+
+## Troubleshooting
+
+### Белый экран
+
+- В консоли: 404 на `/assets/…` → неверный **base** (проверьте `VITE_APP_BASE_PATH`, для repo `PLATON` должно быть `/PLATON/`).
+- Пустые `VITE_SUPABASE_*` при `VITE_DATA_MODE=supabase` → задайте Variables и перезапустите workflow.
+
+### 404 при refresh
+
+С **HashRouter** на чистых path (`/PLATON/sources`) GitHub отдаёт 404 — это нормально. Используйте ссылки приложения (`/#/sources`). Прямые bookmark должны включать `#/`.
+
+Если позже понадобятся «красивые» URL без hash — переход на `BrowserRouter` + `basename` + `public/404.html` (SPA fallback).
+
+### Auth не возвращает в приложение
+
+- Проверьте **Site URL** и **Redirect URLs** в Supabase.
+- URL должен совпадать с регистром имени репо: `/PLATON/`.
+- Email confirmation: ссылка из письма должна вести на Site URL.
+
+### Сборка в Actions падает
+
+- `npm ci` требует актуальный `package-lock.json` в репозитории.
+- Логи job **Build** → исправить TypeScript/Vite ошибки локально (`npm run build`).
+
+## Security checklist (публичный repo)
+
+- [ ] `.env.local` в `.gitignore`, не в git
+- [ ] Нет `service_role` в `src/` и env
+- [ ] Нет захардкоженных API keys
+- [ ] Anon key только с **RLS** на всех пользовательских таблицах
+
+## Workflow
+
+Файл: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)
+
+Trigger: `push` → `main`  
+Actions: `checkout` → `setup-node` → `npm ci` → `npm run build` → `configure-pages` → `upload-pages-artifact` → `deploy-pages`  
+Environment: `github-pages`

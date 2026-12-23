@@ -1,0 +1,42 @@
+:root {
+  --color-bg: #f8f7f3;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f0eee8;
+  --color-text: #24231f;
+  --color-text-muted: #74716a;
+  --color-border: #e1ded6;
+  --color-accent: #6f7d4f;
+  --color-accent-hover: #5f6c44;
+  --color-danger: #a9564d;
+  --color-focus: #8a9664;
+
+  --font-sans: 'Manrope Variable', Manrope, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --shadow-soft: 0 1px 2px rgba(30, 29, 25, 0.04);
+
+  --content-max-width: 960px;
+  --layout-max-width: 960px;
+  --layout-max-width-wide: 1280px;
+  --reading-width: 720px;
+  --page-padding-inline: var(--space-4);
+  --page-padding-block: var(--space-6);
+  --tap-target: 44px;
+
+  --sidebar-width: 240px;
+  --header-height: 56px;
+  --bottom-nav-height: 64px;
+}
