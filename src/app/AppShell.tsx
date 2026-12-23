@@ -66,9 +66,10 @@ function CloudSyncBanner() {
     return (
       <div className="panel" role="alert">
         <p className="card__body" style={{ margin: 0, fontSize: '0.875rem' }}>
-          Облако не настроено: в сборке GitHub Pages не заданы{' '}
-          <code>VITE_SUPABASE_URL</code> и <code>VITE_SUPABASE_ANON_KEY</code>. Сейчас
-          показан демо-режим без синхронизации.
+          Облако не подключено в этой сборке. Добавьте{' '}
+          <code>VITE_SUPABASE_URL</code> и <code>VITE_SUPABASE_ANON_KEY</code> в GitHub:
+          Settings → Secrets and variables → Actions → <strong>Repository</strong> variables
+          (или Secrets), затем заново запустите workflow Deploy. Сейчас демо без синхронизации.
         </p>
       </div>
     )

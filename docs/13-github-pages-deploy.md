@@ -44,7 +44,9 @@ git status
 
 ## 2. GitHub Variables / Secrets
 
-**Settings → Secrets and variables → Actions → Variables** (рекомендуется для `VITE_*` — они всё равно попадут в собранный JS):
+**Settings → Secrets and variables → Actions → Repository variables** (вкладка **Variables**, не только environment `github-pages` — job **build** не в том environment).
+
+Также можно **Repository secrets** с теми же именами — workflow подставляет `vars` или `secrets`.
 
 | Name | Example / value |
 |------|------------------|
