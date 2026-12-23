@@ -1,6 +1,7 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 const rootDir = import.meta.dirname
 
@@ -19,13 +20,27 @@ function normalizeBasePath(raw: string | undefined): string {
   return base
 }
 
+function copyIndexTo404(): Plugin {
+  return {
+    name: 'copy-index-to-404',
+    closeBundle() {
+      const distDir = path.resolve(rootDir, 'dist')
+      const indexPath = path.join(distDir, 'index.html')
+      const notFoundPath = path.join(distDir, '404.html')
+      if (fs.existsSync(indexPath)) {
+        fs.copyFileSync(indexPath, notFoundPath)
+      }
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, rootDir, '')
   const base = normalizeBasePath(env.VITE_APP_BASE_PATH)
 
   return {
     base,
-    plugins: [react()],
+    plugins: [react(), copyIndexTo404()],
     server: {
       host: '127.0.0.1',
       port: 5173,

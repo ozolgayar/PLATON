@@ -8,7 +8,7 @@
 | Параметр | Локально | GitHub Pages |
 |----------|----------|----------------|
 | `VITE_APP_BASE_PATH` | пусто → `base: '/'` | `/${{ repository.name }}/` → `/PLATON/` |
-| Router | `HashRouter` (`/#/sources`, …) | тот же — refresh не даёт 404 |
+| Router | `BrowserRouter` + `basename` (`/PLATON/`) | + `404.html` (копия `index.html` при сборке) |
 | Supabase | `.env.local` | Variables в GitHub Actions |
 | `VITE_DATA_MODE` | `mock` или `supabase` | `supabase` в workflow |
 
@@ -73,7 +73,7 @@ git status
 
 `https://ozolgayar.github.io/PLATON/`
 
-Маршруты приложения: `https://ozolgayar.github.io/PLATON/#/sources`, `…/#/graph`, и т.д.
+Маршруты: `https://ozolgayar.github.io/PLATON/sources`, `…/graph`, и т.д.
 
 ## 4. Supabase Auth → URL Configuration
 
@@ -98,14 +98,14 @@ VITE_APP_BASE_PATH=/PLATON/ VITE_DATA_MODE=supabase npm run build
 npm run preview
 ```
 
-Откройте `http://127.0.0.1:4173/PLATON/#/`
+Откройте `http://127.0.0.1:4173/PLATON/`
 
 ## 5. Проверка после деплоя
 
 - [ ] Главная открывается без белого экрана (DevTools → Network: JS/CSS с префиксом `/PLATON/assets/…`)
 - [ ] `/#/auth` — вход / регистрация
 - [ ] После входа — источники, Reader, Graph, OCR, перевод (popup)
-- [ ] F5 на `/#/graph` — без 404 (hash routing)
+- [ ] F5 на `/PLATON/graph` — без 404 (SPA `404.html`)
 - [ ] Два аккаунта — RLS изолирует данные
 
 ## Troubleshooting
@@ -117,9 +117,7 @@ npm run preview
 
 ### 404 при refresh
 
-С **HashRouter** на чистых path (`/PLATON/sources`) GitHub отдаёт 404 — это нормально. Используйте ссылки приложения (`/#/sources`). Прямые bookmark должны включать `#/`.
-
-Если позже понадобятся «красивые» URL без hash — переход на `BrowserRouter` + `basename` + `public/404.html` (SPA fallback).
+Убедитесь, что в `dist` есть **`404.html`** (создаётся при `npm run build` — копия `index.html`). Без него GitHub не отдаст SPA на глубоких URL вроде `/PLATON/sources`.
 
 ### Auth не возвращает в приложение
 

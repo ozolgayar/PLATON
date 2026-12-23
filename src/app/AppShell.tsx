@@ -5,6 +5,7 @@ import { NavLinkItem } from './NavLinkItem'
 import { Input } from '@/shared/ui/Field'
 import { useAuth } from '@/services/auth/AuthProvider'
 import { useWorkspace } from '@/services/db/mock/WorkspaceContext'
+import { isSupabaseModeRequestedButMissingEnv } from '@/services/supabase/env'
 import { Button } from '@/shared/ui/Button'
 
 function NavList() {
@@ -61,6 +62,17 @@ function NavList() {
 
 function CloudSyncBanner() {
   const { cloudRequiresAuth } = useWorkspace()
+  if (isSupabaseModeRequestedButMissingEnv()) {
+    return (
+      <div className="panel" role="alert">
+        <p className="card__body" style={{ margin: 0, fontSize: '0.875rem' }}>
+          Облако не настроено: в сборке GitHub Pages не заданы{' '}
+          <code>VITE_SUPABASE_URL</code> и <code>VITE_SUPABASE_ANON_KEY</code>. Сейчас
+          показан демо-режим без синхронизации.
+        </p>
+      </div>
+    )
+  }
   if (!cloudRequiresAuth) {
     return null
   }

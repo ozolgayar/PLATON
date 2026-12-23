@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { createHashRouter, Navigate } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AppShell } from './AppShell'
 import { WorkspacePage } from '@/modules/workspace/WorkspacePage'
 import { SourcesPage } from '@/modules/sources/SourcesPage'
@@ -22,8 +22,18 @@ const ReaderPage = lazy(() =>
   import('@/modules/reader/ReaderPage').then((m) => ({ default: m.ReaderPage })),
 )
 
-/** Hash routes work on GitHub Pages project sites without a SPA 404 fallback. */
-export const router = createHashRouter([
+/** Subpath hosting (GitHub Pages /PLATON/) requires basename matching Vite `base`. */
+function routerBasename(): string | undefined {
+  const base = import.meta.env.BASE_URL
+  if (!base || base === '/') {
+    return undefined
+  }
+  return base.replace(/\/$/, '')
+}
+
+/** Browser routes + `basename` for GitHub Pages project sites (`/PLATON/`). */
+export const router = createBrowserRouter(
+  [
   {
     path: '/auth',
     element: <AuthPage />,
@@ -53,4 +63,6 @@ export const router = createHashRouter([
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-])
+  ],
+  { basename: routerBasename() },
+)

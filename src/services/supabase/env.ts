@@ -8,8 +8,16 @@ export function isSupabaseConfigured(): boolean {
 
 export function getDataMode(): DataMode {
   const explicit = import.meta.env.VITE_DATA_MODE
-  if (explicit === 'mock' || explicit === 'supabase') {
-    return explicit
+  if (explicit === 'mock') {
+    return 'mock'
+  }
+  if (explicit === 'supabase') {
+    return isSupabaseConfigured() ? 'supabase' : 'mock'
   }
   return isSupabaseConfigured() ? 'supabase' : 'mock'
+}
+
+/** True when CI/build asked for Supabase but keys were not injected at build time. */
+export function isSupabaseModeRequestedButMissingEnv(): boolean {
+  return import.meta.env.VITE_DATA_MODE === 'supabase' && !isSupabaseConfigured()
 }
