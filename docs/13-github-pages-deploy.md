@@ -59,11 +59,15 @@ git status
 
 Можно дублировать чувствительные значения в **Secrets** и подставить в workflow — для anon key это не даёт реальной защиты в static SPA.
 
-## 3. Включить GitHub Pages
+## 3. Включить GitHub Pages (обязательно до деплоя)
+
+Если workflow падает на шаге **Setup Pages** / **Configure GitHub Pages** с ошибкой про Pages site — источник публикации ещё не настроен.
 
 1. Repo → **Settings → Pages**
-2. **Build and deployment → Source:** **GitHub Actions**
-3. После push в `main` откройте **Actions** → workflow **Deploy to GitHub Pages**
+2. **Build and deployment → Source:** выберите **GitHub Actions** (не «Deploy from a branch»)
+3. Сохраните и сделайте **Re-run** workflow **Deploy to GitHub Pages** (или push в `main`)
+
+Без этого шага `actions/configure-pages` завершится с ошибкой, deploy не запустится.
 
 Ожидаемый URL:
 
@@ -127,6 +131,11 @@ npm run preview
 
 - `npm ci` требует актуальный `package-lock.json` в репозитории.
 - Логи job **Build** → исправить TypeScript/Vite ошибки локально (`npm run build`).
+
+### «Configure GitHub Pages» / Setup Pages failed
+
+- **Settings → Pages → Source:** must be **GitHub Actions**.
+- Затем **Actions** → **Deploy to GitHub Pages** → **Re-run all jobs**.
 
 ## Security checklist (публичный repo)
 
